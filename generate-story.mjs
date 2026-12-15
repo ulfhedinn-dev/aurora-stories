@@ -9,6 +9,8 @@
  * Env: ANTHROPIC_API_KEY
  */
 
+import { validateStory } from './story-schema.mjs';
+
 const theme = process.argv[2];
 if (!theme) {
   console.error('Usage: node generate-story.mjs "<theme>"');
@@ -65,11 +67,19 @@ const text = data.content[0].text.trim();
 
 // Strip markdown code fences if present, then parse JSON
 const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+let parsed;
 try {
-  const parsed = JSON.parse(cleaned);
-  console.log(JSON.stringify(parsed));
+  parsed = JSON.parse(cleaned);
 } catch (e) {
   console.error('Failed to parse story JSON:', e.message);
   console.error('Raw response:', text);
   process.exit(1);
 }
+
+const problems = validateStory(parsed);
+if (problems.length > 0) {
+  console.error('Story JSON is missing required fields:', problems.join('; '));
+  console.error('Raw response:', text);
+  process.exit(1);
+}
+console.log(JSON.stringify(parsed));

@@ -1,0 +1,13 @@
+{
+  "name": "aurora-stories",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenClaw skill: illustrated, narrated stories for Aurora",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
