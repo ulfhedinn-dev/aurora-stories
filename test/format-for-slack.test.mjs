@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { formatForSlack } from '../format-for-slack.mjs';
@@ -59,4 +62,17 @@ test('CLI: missing story text exits 1 instead of throwing a TypeError', () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /"story" must be a non-empty string/);
   assert.doesNotMatch(r.stderr, /TypeError/);
+});
+
+test('CLI: still prints when the script is run through a symlink (e.g. a symlinked skills dir)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aurora-link-'));
+  try {
+    const link = join(dir, 'skill');
+    symlinkSync(fileURLToPath(new URL('..', import.meta.url)), link);
+    const r = spawnSync(process.execPath, [join(link, 'format-for-slack.mjs')], { input: JSON.stringify(story), encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, formatForSlack(story) + '\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

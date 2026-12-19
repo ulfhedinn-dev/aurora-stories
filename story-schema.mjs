@@ -6,13 +6,13 @@
 
 export const STORY_FIELDS = ['title', 'story', 'emoji', 'imagePrompt'];
 
-/** Returns a list of problems; empty means the story is valid. */
-export function validateStory(story) {
+/** Returns a list of problems; empty means the story is valid. `required` defaults to all fields. */
+export function validateStory(story, required = STORY_FIELDS) {
   if (story === null || typeof story !== 'object' || Array.isArray(story)) {
     return ['story must be a JSON object'];
   }
   const problems = [];
-  for (const field of STORY_FIELDS) {
+  for (const field of required) {
     if (typeof story[field] !== 'string' || story[field].trim() === '') {
       problems.push(`"${field}" must be a non-empty string`);
     }
