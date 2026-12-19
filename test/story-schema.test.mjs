@@ -35,3 +35,9 @@ test('non-objects are rejected', () => {
     assert.deepEqual(validateStory(bad), ['story must be a JSON object'], String(bad));
   }
 });
+
+test('a narrower required list ignores the other fields', () => {
+  const { imagePrompt: _omitted, ...noPrompt } = valid;
+  assert.deepEqual(validateStory(noPrompt, ['title', 'story', 'emoji']), []);
+  assert.equal(validateStory(noPrompt).length, 1);
+});
